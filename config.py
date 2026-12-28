@@ -113,7 +113,7 @@ def load_config() -> Config:
     cookies_file = Path(cookies_raw).resolve() if cookies_raw else None
 
     max_file_mb = max(5, min(50, int(os.getenv("MAX_FILE_MB", "48"))))
-    max_playlist_tracks = max(1, min(50, int(os.getenv("MAX_PLAYLIST_TRACKS", "20"))))
+    max_playlist_tracks = max(0, int(os.getenv("MAX_PLAYLIST_TRACKS", "0")))  # 0 = all returned tracks
     expiry_check_interval_sec = max(60, int(os.getenv("EXPIRY_CHECK_INTERVAL_SEC", "600")))
 
     payment_info_text = os.getenv(
