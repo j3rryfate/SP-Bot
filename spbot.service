@@ -1,0 +1,17 @@
+[Unit]
+Description=SP-Bot Spotify to M4A Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/spbot
+EnvironmentFile=/opt/spbot/.env
+ExecStart=/opt/spbot/venv/bin/python /opt/spbot/main.py
+Restart=always
+RestartSec=10
+MemoryMax=300M
+MemoryHigh=240M
+
+[Install]
+WantedBy=multi-user.target

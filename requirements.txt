@@ -1,0 +1,6 @@
+python-telegram-bot[job-queue]>=21.10,<22.0
+spotipy>=2.24.0
+yt-dlp>=2025.1.15
+mutagen>=1.47.0
+python-dotenv>=1.0.1
+requests>=2.32.0
