@@ -1,38 +1,38 @@
 # SP-Bot (M4A Remux + SQLite + MMT User Management)
 
-Vultr Free Tier (`512MB RAM`, `1 CPU`, low SSD storage) အတွက် ပြန်လည်ပြင်ဆင်ထားသော Spotify → YouTube → **M4A (native AAC remux)** Telegram Bot ဖြစ်ပါတယ်။
+A Spotify → YouTube → **M4A (native AAC remux)** Telegram Bot optimized for Vultr Free Tier (`512MB RAM`, `1 CPU`, low SSD storage).
 
-## အဓိကပါဝင်ချက်များ
-- **Private Chat (DM) Only:** Group ထဲမှာ မအလုပ်လုပ်ဘဲ Private Chat တစ်ခုတည်းကနေပဲ သုံးလို့ရပါတယ်။
-- **Native M4A Remux:** Re-encode မလုပ်ဘဲ copy/remux + `mutagen` metadata/cover art ထည့်ပေးတာကြောင့် CPU/RAM သက်သာပြီး မြန်ပါတယ်။
-- **SSD Auto-Cleanup:** `/tmp` (RAM/tmpfs) ကို လုံးဝမသုံးဘဲ `/opt/spbot/downloads` မှာ ဒေါင်းပြီး Telegram တင်ပြီးတာနဲ့ ချက်ချင်းဖျက်ပါတယ်။
-- **Telegram `DB_CHANNEL_ID` Cache:** တစ်ခါဒေါင်းပြီးသားသီချင်းကို `file_id` နဲ့ SQLite ထဲသိမ်းပြီး နောက်လူထပ်တောင်းရင် VPS ကနေ ပြန်မဒေါင်းဘဲ တိုက်ရိုက်ပြန်ပို့ပါတယ်။
-- **Exact-Second Expiry (`UTC+6:30 MMT`):** ရက်/နာရီ/မိနစ်/စက္ကန့် အတိအကျ ပြည့်တာနဲ့ ချက်ချင်း သုံးစွဲခွင့်ရပ်ပါတယ်။
-- **Payment Slip Approval:** User က ပုံပို့ရင် Admin ဆီ `Approve 7d / 30d / 90d` နဲ့ `Reject` ခလုတ်တွေနဲ့ ရောက်သွားပါမယ်။
+## Key Features
+- **Private Chat (DM) Only:** Disabled in group chats and works strictly via Private Chat.
+- **Native M4A Remux:** Copies/remuxes without re-encoding and embeds `mutagen` metadata and cover art for fast processing and low CPU/RAM usage.
+- **SSD Auto-Cleanup:** Avoids `/tmp` (RAM/tmpfs) entirely; downloads into `/opt/spbot/downloads` and deletes files immediately after uploading to Telegram.
+- **Telegram `DB_CHANNEL_ID` Cache:** Stores each downloaded track's `file_id` in SQLite so future requests are served directly from cache without re-downloading on the VPS.
+- **Exact-Second Expiry (`UTC+6:30 MMT`):** Access is revoked the exact second a user's subscription reaches its expiration day, hour, minute, and second.
+- **Payment Slip Approval:** When a user sends a payment slip image, Admins receive it with `Approve 7d / 30d / 90d` and `Reject` buttons.
 - **Kick / Ban / Unban:**
-  - `/kick <user_id>` (သို့ `/revoke`): သက်တမ်းချက်ချင်းရပ် (နောက်မှ slip အသစ်ပို့ပြီး ပြန်ဝင်နိုင်)
-  - `/ban <user_id> [reason]`: အပြီးပိုင်ပိတ် (slip ပို့ခွင့်ပါ ပိတ်)
-  - `/unban <user_id>`: ban ပြန်ဖွင့်
+  - `/kick <user_id>` (or `/revoke`): Immediately ends access (the user can still send a new slip to rejoin later).
+  - `/ban <user_id> [reason]`: Permanently blocks the user (including submitting payment slips).
+  - `/unban <user_id>`: Removes a ban.
 
-## Vultr VPS ပေါ် တင်နည်း (`/opt/spbot`)
+## Deploying on a Vultr VPS (`/opt/spbot`)
 
 ```bash
 sudo apt update && sudo apt install -y python3 python3-venv ffmpeg unzip
 sudo mkdir -p /opt/spbot/data /opt/spbot/downloads
-# zip ဖိုင်ကို /opt/spbot ထဲ ဖြည်ပြီးနောက်:
+# After extracting the zip file into /opt/spbot:
 cd /opt/spbot
 python3 -m venv venv
 /opt/spbot/venv/bin/pip install --upgrade pip
 /opt/spbot/venv/bin/pip install -r requirements.txt
 
 cp .env.example .env
-nano .env   # BOT_TOKEN, DB_CHANNEL_ID, ADMIN_IDS, SPOTIPY_* အသစ်တွေ ထည့်ပါ
+nano .env   # Add your BOT_TOKEN, DB_CHANNEL_ID, ADMIN_IDS, and SPOTIPY_* values
 
 # Test run
 /opt/spbot/venv/bin/python main.py
 ```
 
-### Systemd Service အဖြစ် Run ရန်
+### Run as a Systemd Service
 ```bash
 sudo cp /opt/spbot/spbot.service /etc/systemd/system/spbot.service
 sudo systemctl daemon-reload
@@ -41,7 +41,7 @@ sudo systemctl status spbot
 ```
 
 ## Admin Commands
-- `/adduser <user_id> <duration>` (ဥပမာ: `30d`, `7d`, `24h`, `12h`, `30m`)
+- `/adduser <user_id> <duration>` (e.g., `30d`, `7d`, `24h`, `12h`, `30m`)
 - `/kick <user_id>` / `/revoke <user_id>`
 - `/ban <user_id> [reason]`
 - `/unban <user_id>`
@@ -51,6 +51,6 @@ sudo systemctl status spbot
 - `/stats`
 
 ## User Commands
-- `/start` — status & instruction ကြည့်ရန်
-- `/status` — သက်တမ်းကုန်ချိန် (MMT) နဲ့ download အရေအတွက် ကြည့်ရန်
-- `/pay` — payment slip ပို့နည်း ကြည့်ရန်
+- `/start` — Check status and view instructions
+- `/status` — View expiry time (MMT) and download count
+- `/pay` — View payment slip submission instructions
